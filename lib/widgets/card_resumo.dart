@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+flutter pub add material_uiimport 'package:material_ui/material_ui.dart';
 
 class CardResumo extends StatelessWidget {
   final IconData icone;

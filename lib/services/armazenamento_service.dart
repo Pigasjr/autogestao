@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/veiculo.dart';
+import '../models/abastecimento.dart';
 
 class ArmazenamentoService {
   static const _chaveVeiculos = 'autogestao_veiculos';
@@ -22,5 +23,24 @@ class ArmazenamentoService {
     // A lista de objetos e convertida em JSON para armazenamento local.
     final dados = jsonEncode(veiculos.map((v) => v.toJson()).toList());
     await preferencias.setString(_chaveVeiculos, dados);
+  }
+
+  static const _chaveAbastecimentos = 'autogestao_abastecimentos';
+
+  Future<List<Abastecimento>> carregarAbastecimentos() async {
+    final dados = await SharedPreferencesAsync().getString(
+      _chaveAbastecimentos,
+    );
+    if (dados == null) return [];
+    return (jsonDecode(dados) as List<dynamic>)
+        .map((item) => Abastecimento.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> salvarAbastecimentos(List<Abastecimento> registros) async {
+    await SharedPreferencesAsync().setString(
+      _chaveAbastecimentos,
+      jsonEncode(registros.map((a) => a.toJson()).toList()),
+    );
   }
 }

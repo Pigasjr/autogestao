@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/card_resumo.dart';
+import '../widgets/formatacao.dart';
 
 class TelaInicio extends StatelessWidget {
   final int quantidadeVeiculos;
+  final double gastoCombustivel;
 
-  const TelaInicio({super.key, required this.quantidadeVeiculos});
+  const TelaInicio({
+    super.key,
+    required this.quantidadeVeiculos,
+    this.gastoCombustivel = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +34,11 @@ class TelaInicio extends StatelessWidget {
           titulo: 'Veículos cadastrados',
           valor: '$quantidadeVeiculos',
         ),
-        const CardResumo(
+        CardResumo(
           icone: Icons.local_gas_station,
           cor: Colors.green,
           titulo: 'Gastos com combustível',
-          valor: 'R\$ 0,00',
+          valor: moedaBr(gastoCombustivel),
         ),
         const CardResumo(
           icone: Icons.build,
@@ -40,11 +46,11 @@ class TelaInicio extends StatelessWidget {
           titulo: 'Gastos com manutenção',
           valor: 'R\$ 0,00',
         ),
-        const CardResumo(
+        CardResumo(
           icone: Icons.account_balance_wallet,
           cor: Colors.red,
           titulo: 'Total de despesas',
-          valor: 'R\$ 0,00',
+          valor: moedaBr(gastoCombustivel),
         ),
       ],
     );

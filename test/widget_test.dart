@@ -1,5 +1,6 @@
 import 'package:autogestao/main.dart';
 import 'package:autogestao/models/veiculo.dart';
+import 'package:autogestao/models/abastecimento.dart';
 import 'package:autogestao/services/armazenamento_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,17 @@ import 'package:material_ui/material_ui.dart';
 // O armazenamento simulado permite testar a interface sem depender do navegador.
 class ArmazenamentoTeste extends ArmazenamentoService {
   List<Veiculo> dados = [];
+  List<Abastecimento> abastecimentos = [];
+
+  @override
+  Future<List<Abastecimento>> carregarAbastecimentos() async => [
+    ...abastecimentos,
+  ];
+
+  @override
+  Future<void> salvarAbastecimentos(List<Abastecimento> registros) async {
+    abastecimentos = [...registros];
+  }
 
   @override
   Future<List<Veiculo>> carregarVeiculos() async => [...dados];

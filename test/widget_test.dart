@@ -1,16 +1,58 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:autogestao/main.dart';
+import 'package:autogestao/models/veiculo.dart';
+import 'package:autogestao/services/armazenamento_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+// O armazenamento simulado permite testar a interface sem depender do navegador.
+class ArmazenamentoTeste extends ArmazenamentoService {
+  List<Veiculo> dados = [];
+
+  @override
+  Future<List<Veiculo>> carregarVeiculos() async => [...dados];
+
+  @override
+  Future<void> salvarVeiculos(List<Veiculo> veiculos) async {
+    dados = [...veiculos];
+  }
+}
+
+const exemplo = Veiculo(
+  id: '1',
+  marca: 'Fiat',
+  modelo: 'Strada',
+  ano: 2010,
+  placa: 'ABC1234',
+  combustivel: 'Flex',
+  quilometragem: 120000,
+);
 
 void main() {
-  testWidgets('Testa a navegação do AutoGestão', (tester) async {
-    await tester.pumpWidget(const AutoGestaoApp());
+  test('Converte veículo para JSON e recupera os campos', () {
+    final recuperado = Veiculo.fromJson(exemplo.toJson());
+    expect(recuperado.toJson(), exemplo.toJson());
+  });
 
-    expect(find.text('Bem-vindo ao AutoGestão!'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.directions_car).last);
+  testWidgets('Navega, pesquisa e exclui veículo', (tester) async {
+    final armazenamento = ArmazenamentoTeste()..dados = [exemplo];
+    await tester.pumpWidget(AutoGestaoApp(armazenamento: armazenamento));
     await tester.pumpAndSettle();
-
-    expect(find.text('Cadastro e consulta de veículos'), findsOneWidget);
+    expect(find.text('Bem-vindo ao AutoGestão!'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Veículos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fiat Strada'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'inexistente');
+    await tester.pumpAndSettle();
+    expect(find.text('Nenhum veículo encontrado.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'ABC-1234');
+    await tester.pumpAndSettle();
+    expect(find.text('Fiat Strada'), findsOneWidget);
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmar exclusão'));
+    await tester.pumpAndSettle();
+    expect(armazenamento.dados, isEmpty);
+    expect(find.text('Nenhum veículo cadastrado.'), findsOneWidget);
   });
 }

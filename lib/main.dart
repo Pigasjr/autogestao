@@ -7,31 +7,91 @@ import 'screens/tela_manutencoes.dart';
 import 'screens/tela_abastecimentos.dart';
 import 'screens/tela_inicio.dart';
 import 'screens/tela_veiculos.dart';
+import 'screens/tela_relatorios.dart';
 import 'services/armazenamento_service.dart';
 
 void main() {
   runApp(const AutoGestaoApp());
 }
 
-class AutoGestaoApp extends StatelessWidget {
+class AutoGestaoApp extends StatefulWidget {
   final ArmazenamentoService? armazenamento;
 
   const AutoGestaoApp({super.key, this.armazenamento});
 
   @override
+  State<AutoGestaoApp> createState() => _AutoGestaoAppState();
+}
+
+class _AutoGestaoAppState extends State<AutoGestaoApp> {
+  late final ArmazenamentoService _armazenamento;
+  bool _escuro = false;
+  bool _temaOcupado = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _armazenamento = widget.armazenamento ?? ArmazenamentoService();
+    _carregarTema();
+  }
+
+  Future<void> _carregarTema() async {
+    try {
+      final escuro = await _armazenamento.carregarTemaEscuro();
+      if (mounted) {
+        setState(() => _escuro = escuro);
+      }
+    } catch (_) {
+      // Se a preferência não puder ser lida, mantém o tema claro.
+    } finally {
+      if (mounted) {
+        setState(() => _temaOcupado = false);
+      }
+    }
+  }
+
+  Future<bool> _alternarTema() async {
+    if (_temaOcupado) return false;
+    final novo = !_escuro;
+    setState(() => _temaOcupado = true);
+    try {
+      await _armazenamento.salvarTemaEscuro(novo);
+      if (!mounted) return false;
+      setState(() => _escuro = novo);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _temaOcupado = false);
+      }
+    }
+  }
+
+  ThemeData _tema(Brightness brilho) => ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF1565C0),
+      brightness: brilho,
+    ),
+    useMaterial3: true,
+  );
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'AutoGestão',
+      debugShowCheckedModeBanner: false,
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      title: 'AutoGestão',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1565C0)),
-        useMaterial3: true,
-      ),
+      theme: _tema(Brightness.light),
+      darkTheme: _tema(Brightness.dark),
+      themeMode: _escuro ? ThemeMode.dark : ThemeMode.light,
       home: TelaPrincipal(
-        armazenamento: armazenamento ?? ArmazenamentoService(),
+        armazenamento: _armazenamento,
+        temaEscuro: _escuro,
+        temaOcupado: _temaOcupado,
+        aoAlternarTema: _alternarTema,
       ),
     );
   }
@@ -39,7 +99,16 @@ class AutoGestaoApp extends StatelessWidget {
 
 class TelaPrincipal extends StatefulWidget {
   final ArmazenamentoService armazenamento;
-  const TelaPrincipal({super.key, required this.armazenamento});
+  final bool temaEscuro;
+  final bool temaOcupado;
+  final Future<bool> Function() aoAlternarTema;
+  const TelaPrincipal({
+    super.key,
+    required this.armazenamento,
+    required this.temaEscuro,
+    required this.temaOcupado,
+    required this.aoAlternarTema,
+  });
 
   @override
   State<TelaPrincipal> createState() => _TelaPrincipalState();
@@ -265,7 +334,11 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
         aoExcluir: _excluirManutencao,
         ocupado: _ocupado,
       ),
-      const Center(child: Text('Relatórios e gráficos')),
+      TelaRelatorios(
+        veiculos: _veiculos,
+        abastecimentos: _abastecimentos,
+        manutencoes: _manutencoes,
+      ),
     ];
     return telas[_indiceAtual];
   }
@@ -278,9 +351,30 @@ class _TelaPrincipalState extends State<TelaPrincipal> {
           _titulos[_indiceAtual],
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: const Color(0xFF1565C0),
-        foregroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
         centerTitle: true,
+        actions: [
+          IconButton(
+            tooltip: widget.temaEscuro
+                ? 'Ativar tema claro'
+                : 'Ativar tema escuro',
+            icon: Icon(widget.temaEscuro ? Icons.light_mode : Icons.dark_mode),
+            onPressed: widget.temaOcupado
+                ? null
+                : () async {
+                    final ok = await widget.aoAlternarTema();
+                    if (!context.mounted) return;
+                    if (!ok) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Não foi possível salvar o tema.'),
+                        ),
+                      );
+                    }
+                  },
+          ),
+        ],
       ),
       body: Center(
         child: ConstrainedBox(

@@ -21,7 +21,15 @@ class CardResumo extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(icone, size: 32, color: cor),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: cor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icone, size: 27, color: cor),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

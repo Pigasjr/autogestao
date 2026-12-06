@@ -7,6 +7,15 @@ import '../models/abastecimento.dart';
 import '../models/manutencao.dart';
 
 class ArmazenamentoService {
+  static const _chaveTema = 'autogestao_tema_escuro';
+
+  Future<bool> carregarTemaEscuro() async =>
+      await SharedPreferencesAsync().getBool(_chaveTema) ?? false;
+
+  Future<void> salvarTemaEscuro(bool escuro) async {
+    await SharedPreferencesAsync().setBool(_chaveTema, escuro);
+  }
+
   static const _chaveVeiculos = 'autogestao_veiculos';
 
   Future<List<Veiculo>> carregarVeiculos() async {

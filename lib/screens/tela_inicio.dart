@@ -6,11 +6,13 @@ import '../widgets/formatacao.dart';
 class TelaInicio extends StatelessWidget {
   final int quantidadeVeiculos;
   final double gastoCombustivel;
+  final double gastoManutencao;
 
   const TelaInicio({
     super.key,
     required this.quantidadeVeiculos,
     this.gastoCombustivel = 0,
+    this.gastoManutencao = 0,
   });
 
   @override
@@ -40,17 +42,17 @@ class TelaInicio extends StatelessWidget {
           titulo: 'Gastos com combustível',
           valor: moedaBr(gastoCombustivel),
         ),
-        const CardResumo(
+        CardResumo(
           icone: Icons.build,
           cor: Colors.orange,
           titulo: 'Gastos com manutenção',
-          valor: 'R\$ 0,00',
+          valor: moedaBr(gastoManutencao),
         ),
         CardResumo(
           icone: Icons.account_balance_wallet,
           cor: Colors.red,
           titulo: 'Total de despesas',
-          valor: moedaBr(gastoCombustivel),
+          valor: moedaBr(gastoCombustivel + gastoManutencao),
         ),
       ],
     );

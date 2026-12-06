@@ -10,6 +10,7 @@ class TelaVeiculos extends StatefulWidget {
   final Future<bool> Function(String) aoExcluir;
   final bool ocupado;
   final bool Function(String)? temAbastecimentos;
+  final bool Function(String)? temManutencoes;
 
   const TelaVeiculos({
     super.key,
@@ -18,6 +19,7 @@ class TelaVeiculos extends StatefulWidget {
     required this.aoExcluir,
     required this.ocupado,
     this.temAbastecimentos,
+    this.temManutencoes,
   });
 
   @override
@@ -50,11 +52,12 @@ class _TelaVeiculosState extends State<TelaVeiculos> {
   }
 
   Future<void> _confirmarExclusao(Veiculo veiculo) async {
-    if (widget.temAbastecimentos?.call(veiculo.id) == true) {
+    if (widget.temAbastecimentos?.call(veiculo.id) == true ||
+        widget.temManutencoes?.call(veiculo.id) == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Exclua primeiro os abastecimentos vinculados a este veículo.',
+            'Exclua primeiro os abastecimentos e manutenções vinculados a este veículo.',
           ),
         ),
       );

@@ -1,6 +1,7 @@
 import 'package:autogestao/main.dart';
 import 'package:autogestao/models/veiculo.dart';
 import 'package:autogestao/models/abastecimento.dart';
+import 'package:autogestao/models/manutencao.dart';
 import 'package:autogestao/services/armazenamento_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,15 @@ import 'package:material_ui/material_ui.dart';
 class ArmazenamentoTeste extends ArmazenamentoService {
   List<Veiculo> dados = [];
   List<Abastecimento> abastecimentos = [];
+  List<Manutencao> manutencoes = [];
+
+  @override
+  Future<List<Manutencao>> carregarManutencoes() async => [...manutencoes];
+
+  @override
+  Future<void> salvarManutencoes(List<Manutencao> registros) async {
+    manutencoes = [...registros];
+  }
 
   @override
   Future<List<Abastecimento>> carregarAbastecimentos() async => [

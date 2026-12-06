@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/veiculo.dart';
 import '../models/abastecimento.dart';
+import '../models/manutencao.dart';
 
 class ArmazenamentoService {
   static const _chaveVeiculos = 'autogestao_veiculos';
@@ -41,6 +42,23 @@ class ArmazenamentoService {
     await SharedPreferencesAsync().setString(
       _chaveAbastecimentos,
       jsonEncode(registros.map((a) => a.toJson()).toList()),
+    );
+  }
+
+  static const _chaveManutencoes = 'autogestao_manutencoes';
+
+  Future<List<Manutencao>> carregarManutencoes() async {
+    final dados = await SharedPreferencesAsync().getString(_chaveManutencoes);
+    if (dados == null) return [];
+    return (jsonDecode(dados) as List<dynamic>)
+        .map((item) => Manutencao.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> salvarManutencoes(List<Manutencao> registros) async {
+    await SharedPreferencesAsync().setString(
+      _chaveManutencoes,
+      jsonEncode(registros.map((m) => m.toJson()).toList()),
     );
   }
 }
